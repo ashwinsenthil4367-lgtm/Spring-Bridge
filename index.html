@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>SPRING BRIDGE — 2D Physics Puzzle Platformer</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%230f172a'/><path d='M16 48 L48 40 L16 32 L48 24' fill='none' stroke='%23e2e8f0' stroke-width='5' stroke-linecap='round'/><rect x='12' y='14' width='40' height='10' rx='5' fill='%2322c55e'/></svg>" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="game-shell">
+    <!-- Top HUD Bar (visible during active gameplay & paused state) -->
+    <header id="hud" class="hud hidden" aria-label="Game status and controls">
+      <div class="hud-group hud-left">
+        <div class="hud-pill level-badge" id="hud-level" title="Current Level">
+          <span class="pill-label">LEVEL</span>
+          <span class="pill-value" id="hud-level-text">1/4 · Beginner's Bridge</span>
+        </div>
+
+        <div class="hud-pill lives-badge" title="Remaining Attempts">
+          <span class="pill-label">LIVES</span>
+          <span class="hearts-row" id="hud-lives" aria-label="3 lives remaining"></span>
+        </div>
+
+        <div class="hud-pill progress-badge" title="Player Progress Toward Finish">
+          <span class="pill-label">PROGRESS</span>
+          <div class="progress-track">
+            <div class="progress-fill" id="hud-progress-fill"></div>
+            <div class="progress-checkpoint hidden" id="hud-progress-checkpoint" title="Checkpoint"></div>
+            <div class="progress-player" id="hud-progress-player"></div>
+            <div class="progress-finish" title="Finish"></div>
+          </div>
+          <span class="progress-pct" id="hud-progress-pct">0%</span>
+        </div>
+      </div>
+
+      <div class="hud-group hud-center">
+        <div class="hud-pill timer-badge" id="hud-timer-box" title="Countdown Timer">
+          <span class="pill-label">TIME</span>
+          <span class="pill-value mono" id="hud-timer">02:00</span>
+        </div>
+
+        <div class="hud-pill score-badge" title="Current Score">
+          <span class="pill-label">SCORE</span>
+          <span class="pill-value mono" id="hud-score">0</span>
+        </div>
+
+        <div class="hud-pill stars-badge" title="Stars Collected">
+          <span class="pill-label">STARS</span>
+          <span class="pill-value" id="hud-stars">★ 0/3</span>
+        </div>
+      </div>
+
+      <div class="hud-group hud-right">
+        <div class="hud-pill springs-badge" id="hud-springs-box" title="Remaining Springs">
+          <span class="pill-label">SPRINGS</span>
+          <span class="pill-value mono" id="hud-springs">1</span>
+        </div>
+
+        <div class="spring-selector" id="spring-selector" role="group" aria-label="Spring Strength">
+          <button type="button" class="spring-type-btn" data-type="light" title="Light Spring (Short Controlled Arc) — Key 1">
+            <span class="dot dot-light"></span>
+            <span class="btn-text">Light</span>
+          </button>
+          <button type="button" class="spring-type-btn active" data-type="standard" title="Standard Spring (Balanced Bounce) — Key 2">
+            <span class="dot dot-standard"></span>
+            <span class="btn-text">Std</span>
+          </button>
+          <button type="button" class="spring-type-btn" data-type="power" title="Power Spring (High Long Launch) — Key 3">
+            <span class="dot dot-power"></span>
+            <span class="btn-text">Power</span>
+          </button>
+        </div>
+
+        <div class="hud-actions">
+          <button type="button" id="btn-hud-sound" class="icon-btn" title="Toggle Sound ON/OFF" aria-label="Toggle Sound">
+            <span id="hud-sound-icon">🔊</span>
+          </button>
+          <button type="button" id="btn-hud-restart" class="icon-btn" title="Restart Level (R)" aria-label="Restart Level">
+            ↻
+          </button>
+          <button type="button" id="btn-hud-pause" class="icon-btn" title="Pause Game (Esc)" aria-label="Pause Game">
+            ⏸
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Interactive Stage -->
+    <main id="stage-wrap">
+      <div id="canvas-container">
+        <canvas id="game-canvas" width="1200" height="680"></canvas>
+
+        <!-- Dynamic Toast / Helper Banner -->
+        <div id="game-toast" class="game-toast hidden" role="status" aria-live="polite"></div>
+
+        <!-- SCREEN 1: MAIN TITLE MENU -->
+        <section id="screen-menu" class="overlay-screen active" aria-label="Main Menu">
+          <div class="menu-card">
+            <div class="logo-wrap">
+              <div class="logo-emblem" aria-hidden="true">
+                <svg viewBox="0 0 120 90" width="92" height="70">
+                  <defs>
+                    <linearGradient id="logoPad" x1="0" y1="0" x2="1" y2="0">
+                      <stop offset="0%" stop-color="#4ade80" />
+                      <stop offset="100%" stop-color="#16a34a" />
+                    </linearGradient>
+                    <linearGradient id="logoArch" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stop-color="#fbbf24" />
+                      <stop offset="100%" stop-color="#d97706" />
+                    </linearGradient>
+                  </defs>
+                  <path d="M12 76 Q60 18 108 76" fill="none" stroke="url(#logoArch)" stroke-width="6" stroke-linecap="round" stroke-dasharray="6 6" />
+                  <rect x="8" y="68" width="34" height="14" rx="5" fill="#475569" />
+                  <rect x="8" y="65" width="34" height="7" rx="3.5" fill="#22c55e" />
+                  <rect x="78" y="68" width="34" height="14" rx="5" fill="#475569" />
+                  <rect x="78" y="65" width="34" height="7" rx="3.5" fill="#22c55e" />
+                  <path d="M49 67 L71 63 L49 58 L71 53 L49 48 L71 43" fill="none" stroke="#e2e8f0" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" />
+                  <rect x="44" y="36" width="32" height="10" rx="5" fill="url(#logoPad)" stroke="#14532d" stroke-width="2" />
+                  <circle cx="60" cy="21" r="10" fill="#38bdf8" stroke="#0f172a" stroke-width="2.5" />
+                  <circle cx="63" cy="19" r="2.5" fill="#0f172a" />
+                </svg>
+              </div>
+              <div class="title-block">
+                <span class="game-badge">PHYSICS PUZZLE PLATFORMER</span>
+                <h1 class="game-title">SPRING BRIDGE</h1>
+                <p class="game-tagline">Place springs, master gravity, and leap across perilous chasms!</p>
+              </div>
+            </div>
+
+            <div class="menu-stats-row">
+              <div class="stat-chip">
+                <span class="stat-k">BEST CAMPAIGN</span>
+                <span class="stat-v" id="menu-best-score">0 pts</span>
+              </div>
+              <div class="stat-chip">
+                <span class="stat-k">STARS EARNED</span>
+                <span class="stat-v" id="menu-total-stars">0 / 12 ★</span>
+              </div>
+              <div class="stat-chip">
+                <span class="stat-k">UNLOCKED</span>
+                <span class="stat-v" id="menu-unlocked">1 / 4 Levels</span>
+              </div>
+            </div>
+
+            <div class="menu-buttons">
+              <button type="button" id="btn-start-game" class="btn btn-primary btn-lg">
+                ▶ Start Game
+              </button>
+              <div class="btn-row">
+                <button type="button" id="btn-level-select" class="btn btn-secondary">
+                  🗺 Level Select
+                </button>
+                <button type="button" id="btn-instructions" class="btn btn-secondary">
+                  📖 Instructions
+                </button>
+              </div>
+              <div class="btn-row btn-row-compact">
+                <button type="button" id="btn-menu-sound" class="btn btn-ghost">
+                  🔊 Sound: ON
+                </button>
+                <button type="button" id="btn-toggle-touch" class="btn btn-ghost">
+                  📱 Touch Pad: Auto
+                </button>
+              </div>
+            </div>
+
+            <p class="menu-shortcut-note">Press <kbd>Space</kbd> to Start</p>
+          </div>
+        </section>
+
+        <!-- SCREEN 2: LEVEL SELECTION -->
+        <section id="screen-levels" class="overlay-screen" aria-label="Level Selection">
+          <div class="panel-card panel-wide">
+            <div class="panel-header">
+              <div>
+                <span class="panel-eyebrow">CHOOSE YOUR CROSSING</span>
+                <h2>Level Selection</h2>
+              </div>
+              <button type="button" id="btn-levels-back" class="btn btn-ghost btn-sm">← Back</button>
+            </div>
+            <div id="levels-grid" class="levels-grid"></div>
+          </div>
+        </section>
+
+        <!-- SCREEN 3: INSTRUCTIONS -->
+        <section id="screen-instructions" class="overlay-screen" aria-label="Instructions and Controls">
+          <div class="panel-card panel-wide panel-scroll">
+            <div class="panel-header">
+              <div>
+                <span class="panel-eyebrow">HOW TO PLAY</span>
+                <h2>Controls, Physics &amp; Rules</h2>
+              </div>
+              <button type="button" id="btn-instructions-back" class="btn btn-ghost btn-sm">← Back</button>
+            </div>
+
+            <div class="instructions-grid">
+              <div class="info-box">
+                <h3>🎮 Player Controls</h3>
+                <ul class="controls-list">
+                  <li><span class="keys"><kbd>A</kbd> / <kbd>←</kbd></span> <span>Move Left (also steer mid-air)</span></li>
+                  <li><span class="keys"><kbd>D</kbd> / <kbd>→</kbd></span> <span>Move Right (also steer mid-air)</span></li>
+                  <li><span class="keys"><kbd>Mouse Click</kbd></span> <span>Place spring on valid green platform surface</span></li>
+                  <li><span class="keys"><kbd>Mouse Drag</kbd></span> <span>Adjust spring position before confirming (or adjust placed springs!)</span></li>
+                  <li><span class="keys"><kbd>Right Click</kbd></span> <span>Remove an unused placed spring back to inventory</span></li>
+                  <li><span class="keys"><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd></span> <span>Select Spring Strength (Light / Standard / Power)</span></li>
+                  <li><span class="keys"><kbd>Spacebar</kbd></span> <span>Start game, retry after Game Over, or advance level</span></li>
+                  <li><span class="keys"><kbd>R</kbd></span> <span>Restart current level immediately</span></li>
+                  <li><span class="keys"><kbd>Esc</kbd></span> <span>Pause or resume game</span></li>
+                </ul>
+              </div>
+
+              <div class="info-box">
+                <h3>🌀 Spring Strengths &amp; Aiming</h3>
+                <div class="spring-legend">
+                  <div class="legend-item">
+                    <span class="swatch swatch-light"></span>
+                    <div>
+                      <strong>Light Spring</strong>
+                      <p>Low controlled bounce. Ideal under ceilings &amp; tight gaps.</p>
+                    </div>
+                  </div>
+                  <div class="legend-item">
+                    <span class="swatch swatch-standard"></span>
+                    <div>
+                      <strong>Standard Spring</strong>
+                      <p>Balanced height &amp; distance for classic gap crossings.</p>
+                    </div>
+                  </div>
+                  <div class="legend-item">
+                    <span class="swatch swatch-power"></span>
+                    <div>
+                      <strong>Power Spring</strong>
+                      <p>High-altitude super launch for wide chasms &amp; tall ledges.</p>
+                    </div>
+                  </div>
+                </div>
+                <p class="tip-note">
+                  <strong>Tip:</strong> Drag along a platform to inspect the live dotted jump arc before releasing! Springs launch based on their placement position, strength, and your entry side.
+                </p>
+              </div>
+
+              <div class="info-box">
+                <h3>⚠️ Surfaces &amp; Hazards</h3>
+                <ul class="surface-list">
+                  <li><span class="tag tag-safe">Safe Deck</span> Bright green/glowing rim — valid for spring placement.</li>
+                  <li><span class="tag tag-locked">Finish / Locked</span> Purple or checkered rim — safe to stand, cannot place springs.</li>
+                  <li><span class="tag tag-moving">Moving Platform</span> Springs ride right along with moving platforms!</li>
+                  <li><span class="tag tag-danger">Spikes &amp; Barriers</span> Red hazards &amp; spinning blades cost 1 life on contact.</li>
+                  <li><span class="tag tag-check">Checkpoints</span> Reach flags in Levels 3 &amp; 4 to save your respawn point.</li>
+                </ul>
+              </div>
+
+              <div class="info-box">
+                <h3>🏆 Scoring &amp; Objectives</h3>
+                <ul class="surface-list">
+                  <li><strong>Cross Gaps:</strong> +150 pts for each new platform reached.</li>
+                  <li><strong>Accurate Landing:</strong> +100 pts sweet-spot spring landing bonus.</li>
+                  <li><strong>Collect Stars:</strong> +250 pts per golden star (3 per level).</li>
+                  <li><strong>Speed Bonus:</strong> +15 pts per remaining second on the timer.</li>
+                  <li><strong>Hazard-Free &amp; Flawless:</strong> +200 pts no hazards hit, +300 pts no lives lost!</li>
+                </ul>
+              </div>
+            </div>
+
+            <div class="panel-footer">
+              <button type="button" id="btn-instructions-play" class="btn btn-primary">▶ Start Playing</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- SCREEN 4: PAUSE OVERLAY -->
+        <section id="screen-pause" class="overlay-screen" aria-label="Paused">
+          <div class="modal-card">
+            <span class="panel-eyebrow">GAME PAUSED</span>
+            <h2>Take a Breather</h2>
+            <p class="modal-sub" id="pause-level-name">Level 1 — Beginner's Bridge</p>
+            <div class="modal-actions">
+              <button type="button" id="btn-resume" class="btn btn-primary">▶ Resume Game</button>
+              <button type="button" id="btn-pause-restart" class="btn btn-secondary">↻ Restart Level</button>
+              <button type="button" id="btn-pause-instructions" class="btn btn-secondary">📖 Instructions</button>
+              <button type="button" id="btn-pause-sound" class="btn btn-ghost">🔊 Sound: ON</button>
+              <div class="btn-row">
+                <button type="button" id="btn-pause-levels" class="btn btn-ghost btn-sm">🗺 Levels</button>
+                <button type="button" id="btn-pause-menu" class="btn btn-ghost btn-sm">🏠 Main Menu</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- SCREEN 5: LEVEL COMPLETE -->
+        <section id="screen-complete" class="overlay-screen" aria-label="Level Complete">
+          <div class="modal-card modal-wide">
+            <span class="panel-eyebrow success-text">CROSSING SUCCESSFUL!</span>
+            <h2 id="complete-title">Level 1 Complete!</h2>
+            <div class="stars-display" id="complete-stars" aria-label="Stars earned">★★★</div>
+            <div class="summary-meta">
+              <span>Time: <strong id="complete-time">00:00</strong></span>
+              <span>Remaining: <strong id="complete-remaining">00:00</strong></span>
+              <span id="complete-record-badge" class="record-pill hidden">NEW BEST!</span>
+            </div>
+
+            <div class="breakdown-table" id="complete-breakdown"></div>
+
+            <div class="total-score-row">
+              <span>TOTAL LEVEL SCORE</span>
+              <strong id="complete-total-score">0</strong>
+            </div>
+
+            <div class="modal-actions">
+              <button type="button" id="btn-next-level" class="btn btn-primary btn-lg">Next Level ▶</button>
+              <div class="btn-row">
+                <button type="button" id="btn-complete-replay" class="btn btn-secondary">↻ Replay</button>
+                <button type="button" id="btn-complete-levels" class="btn btn-ghost">🗺 Level Select</button>
+              </div>
+            </div>
+            <p class="menu-shortcut-note">Press <kbd>Space</kbd> for Next Level</p>
+          </div>
+        </section>
+
+        <!-- SCREEN 6: GAME OVER -->
+        <section id="screen-gameover" class="overlay-screen" aria-label="Game Over">
+          <div class="modal-card">
+            <span class="panel-eyebrow danger-text">ATTEMPT FAILED</span>
+            <h2>Game Over</h2>
+            <p class="modal-sub" id="gameover-reason">You ran out of attempts!</p>
+            <div class="gameover-stats">
+              <div><span>Level</span><strong id="gameover-level">1</strong></div>
+              <div><span>Score</span><strong id="gameover-score">0</strong></div>
+              <div><span>Progress</span><strong id="gameover-progress">0%</strong></div>
+            </div>
+            <div class="modal-actions">
+              <button type="button" id="btn-retry-level" class="btn btn-primary btn-lg">↻ Retry Level</button>
+              <div class="btn-row">
+                <button type="button" id="btn-gameover-levels" class="btn btn-secondary">🗺 Level Select</button>
+                <button type="button" id="btn-gameover-menu" class="btn btn-ghost">🏠 Main Menu</button>
+              </div>
+            </div>
+            <p class="menu-shortcut-note">Press <kbd>Space</kbd> or <kbd>R</kbd> to Retry</p>
+          </div>
+        </section>
+
+        <!-- SCREEN 7: FINAL VICTORY SCREEN -->
+        <section id="screen-victory" class="overlay-screen" aria-label="Final Victory">
+          <div class="modal-card modal-wide victory-card">
+            <span class="panel-eyebrow victory-eyebrow">🏆 ALL 4 LEVELS CONQUERED!</span>
+            <h2>SPRING BRIDGE CHAMPION!</h2>
+            <p class="modal-sub">You mastered every chasm, spring power, moving deck, and storm barrier!</p>
+
+            <div class="victory-summary">
+              <div class="victory-stat">
+                <span>TOTAL CAMPAIGN SCORE</span>
+                <strong id="victory-total-score">0</strong>
+              </div>
+              <div class="victory-stat">
+                <span>TOTAL STARS</span>
+                <strong id="victory-total-stars">12 / 12 ★</strong>
+              </div>
+              <div class="victory-stat">
+                <span>FINAL LEVEL TIME</span>
+                <strong id="victory-final-time">00:00</strong>
+              </div>
+            </div>
+
+            <div class="victory-levels-list" id="victory-levels-list"></div>
+
+            <div class="modal-actions">
+              <button type="button" id="btn-victory-replay" class="btn btn-primary btn-lg">↻ Play Campaign Again</button>
+              <div class="btn-row">
+                <button type="button" id="btn-victory-levels" class="btn btn-secondary">🗺 Level Select</button>
+                <button type="button" id="btn-victory-menu" class="btn btn-ghost">🏠 Main Menu</button>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- Mobile / On-screen Controls Dock -->
+      <div id="touch-controls" class="touch-controls hidden" aria-label="Touch Controls">
+        <div class="touch-move-group">
+          <button type="button" id="touch-left" class="touch-btn" aria-label="Move Left">◀</button>
+          <button type="button" id="touch-right" class="touch-btn" aria-label="Move Right">▶</button>
+        </div>
+        <div class="touch-hint-chip">Tap/Drag platforms to place &amp; adjust springs</div>
+        <div class="touch-util-group">
+          <button type="button" id="touch-undo" class="touch-btn touch-btn-small" title="Recall Last Unused Spring">↺ Spring</button>
+        </div>
+      </div>
+    </main>
+
+    <!-- Desktop subtle footer bar -->
+    <footer id="desktop-footer" class="desktop-footer">
+      <span><kbd>A</kbd>/<kbd>D</kbd> or <kbd>◀</kbd>/<kbd>▶</kbd> Move</span>
+      <span><kbd>Click</kbd> / <kbd>Drag</kbd> Place &amp; Adjust Spring</span>
+      <span><kbd>Right-Click</kbd> Remove Spring</span>
+      <span><kbd>R</kbd> Restart</span>
+      <span><kbd>Esc</kbd> Pause</span>
+    </footer>
+  </div>
+
+  <!-- Modular Vanilla JS Architecture (compatible with both HTTP & file://) -->
+  <script src="assets/sounds/soundEngine.js"></script>
+  <script src="assets/effects/particleSystem.js"></script>
+  <script src="assets/backgrounds/backgroundRenderer.js"></script>
+  <script src="assets/springs/springRenderer.js"></script>
+  <script src="assets/player/playerRenderer.js"></script>
+  <script src="physics.js"></script>
+  <script src="levels.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>
