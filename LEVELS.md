@@ -27,3 +27,14 @@ Spring Bridge contains four progressive levels designed to improve the player's 
 ## Level Progression
 
 Each level builds upon the mechanics introduced in previous levels, providing a progressively challenging experience.
+
+## Level Design Overview
+
+Each level provides a different stage of the
+Spring Bridge game experience.
+
+Players progress through the available levels
+by completing the challenges presented in each stage.
+
+The level structure helps organize the game's
+progression and difficulty.
