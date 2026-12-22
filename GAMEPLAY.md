@@ -35,3 +35,13 @@ and interactive player experience.
 Players can explore the available levels,
 understand the game mechanics, and work
 towards completing each challenge.
+
+## Gameplay Improvement Notes
+
+The gameplay documentation describes the
+main interactions and player experience.
+
+- Maintain clear gameplay instructions.
+- Keep game mechanics well documented.
+- Review level progression information.
+- Ensure instructions are easy to understand.
