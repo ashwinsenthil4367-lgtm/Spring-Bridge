@@ -37,3 +37,11 @@ Testing should be performed across all four levels to verify the implemented mec
 - Check level progression.
 - Verify scoring and game completion.
 - Check the game layout on different screen sizes.
+
+## Browser Testing
+
+- Check that the game loads correctly.
+- Verify that the interface displays properly.
+- Test gameplay interactions.
+- Check for unexpected errors.
+- Verify that the game works after refreshing the page.
