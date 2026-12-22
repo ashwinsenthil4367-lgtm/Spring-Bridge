@@ -34,3 +34,14 @@ Possible improvements include additional levels, enhanced animations, new spring
 ## 6. Conclusion
 
 Spring Bridge demonstrates the application of physics concepts in interactive game development.
+
+## 7. Development Workflow
+
+The Spring Bridge project follows an organized
+development structure.
+
+- Maintain clear project documentation.
+- Keep project files organized.
+- Review changes before committing.
+- Test updates before finalizing them.
+- Maintain consistency across project files.
