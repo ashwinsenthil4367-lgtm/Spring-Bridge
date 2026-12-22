@@ -45,3 +45,10 @@ development structure.
 - Review changes before committing.
 - Test updates before finalizing them.
 - Maintain consistency across project files.
+
+## Project Quality Guidelines
+
+- Keep project files organized.
+- Maintain readable documentation.
+- Review changes before committing.
+- Keep the project structure consistent.
