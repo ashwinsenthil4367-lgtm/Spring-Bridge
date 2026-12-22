@@ -28,3 +28,12 @@ Testing helps verify that the Spring Bridge game works correctly and provides a 
 ## 4. Testing Conclusion
 
 Testing should be performed across all four levels to verify the implemented mechanics and identify possible issues.
+
+## Manual Testing Checklist
+
+- Verify that the game loads correctly.
+- Check player movement and controls.
+- Verify bridge-building mechanics.
+- Check level progression.
+- Verify scoring and game completion.
+- Check the game layout on different screen sizes.
