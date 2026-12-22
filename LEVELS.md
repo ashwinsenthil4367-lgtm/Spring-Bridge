@@ -38,3 +38,13 @@ by completing the challenges presented in each stage.
 
 The level structure helps organize the game's
 progression and difficulty.
+
+## Level Progression Notes
+
+The level structure organizes the different
+stages of the Spring Bridge game.
+
+- Maintain clear level descriptions.
+- Document the objectives of each level.
+- Keep progression information organized.
+- Review level details when updates are made.
