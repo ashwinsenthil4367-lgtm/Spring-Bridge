@@ -26,3 +26,12 @@ The game contains four progressive levels, each designed to challenge spring pla
 
 ## 6. Completion
 Successfully reach the destination to complete the challenge.
+
+## 7. Gameplay Experience
+
+The game is designed to provide an engaging
+and interactive player experience.
+
+Players can explore the available levels,
+understand the game mechanics, and work
+towards completing each challenge.
