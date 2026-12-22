@@ -23,3 +23,11 @@ Allows players to progress by successfully completing level objectives.
 
 ## 8. Problem-Solving
 Encourages logical thinking and strategic decision-making.
+
+## 9. User Experience
+
+- Simple and clear game interface.
+- Easy-to-understand gameplay instructions.
+- Organized game levels.
+- Interactive gameplay experience.
+- Clear visual presentation.
