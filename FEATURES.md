@@ -31,3 +31,11 @@ Encourages logical thinking and strategic decision-making.
 - Organized game levels.
 - Interactive gameplay experience.
 - Clear visual presentation.
+
+## 10. Project Highlights
+
+- Organized game structure.
+- Multiple playable levels.
+- Interactive gameplay elements.
+- Documented game mechanics.
+- User-friendly interface.
