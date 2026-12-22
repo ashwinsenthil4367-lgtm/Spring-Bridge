@@ -27,3 +27,12 @@ Collision detection helps identify interactions between the player, springs, pla
 ## 7. Gameplay Importance
 
 Understanding physics helps players choose suitable spring positions and successfully cross gaps.
+
+## 8. Physics System Overview
+
+The physics system supports the movement and
+interactions within the Spring Bridge game.
+
+It helps maintain consistent gameplay behavior
+and provides a structured approach to handling
+game mechanics and interactions.
