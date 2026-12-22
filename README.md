@@ -185,3 +185,10 @@ This project is developed for educational and game development purposes.
 \<p align="center">
 &#x20; ⭐ If you like this project, consider giving it a star!
 \</p>
+
+## Project Requirements
+
+- A modern web browser.
+- A stable internet connection if external resources are used.
+- All required project files and assets.
+- A local development environment for making changes.
